@@ -157,6 +157,14 @@
       footer ul button{appearance:none;background:none;border:0;color:#dbe2ec;font:inherit;font-size:.95rem;cursor:pointer;padding:6px 0;text-align:left;min-height:2.25rem}
       footer ul button:hover{color:#fff;text-decoration:underline}
       footer .fine{border-top:1px solid rgba(255,255,255,.16);padding-top:16px;font-size:.8rem;color:#93a0b4;grid-column:1/-1}
+      .share-row{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+      .share-label{font-size:.82rem;font-weight:700;color:var(--muted)}
+      .share-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--chip);border:1px solid var(--line);color:var(--ink);text-decoration:none;cursor:pointer;padding:0;flex:none;transition:background .15s ease,color .15s ease,border-color .15s ease}
+      .share-btn:hover{background:var(--red);border-color:var(--red);color:#fff}
+      .share-btn:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+      .share-btn svg{width:18px;height:18px;flex:none}
+      .copy-msg{font-size:.82rem;font-weight:700;color:var(--wa-dark)}
+      @media (prefers-color-scheme: dark){ .copy-msg{color:#8be3ae} }
       .hidden{display:none !important}
     </style>
   </head>
@@ -287,6 +295,13 @@
           latestMore: "Aller au sondage ↓",
           empty: "Aucun article dans cette rubrique pour le moment.",
           back: "← Retour à l'accueil",
+          shareLabel: "Partager :",
+          shareWhatsApp: "Partager sur WhatsApp",
+          shareFacebook: "Partager sur Facebook",
+          shareX: "Partager sur X",
+          shareTelegram: "Partager sur Telegram",
+          copyLink: "Copier le lien",
+          copied: "Lien copié !",
           sourceLabel: "Sources : ",
           readIn: "Publié le jeudi 3 décembre 2026",
           pollKicker: "Sondage · Le sondage du peuple",
@@ -314,6 +329,13 @@
           latestMore: "Go to the poll ↓",
           empty: "No articles in this section yet.",
           back: "← Back to the front page",
+          shareLabel: "Share:",
+          shareWhatsApp: "Share on WhatsApp",
+          shareFacebook: "Share on Facebook",
+          shareX: "Share on X",
+          shareTelegram: "Share on Telegram",
+          copyLink: "Copy link",
+          copied: "Link copied!",
           sourceLabel: "Sources: ",
           readIn: "Published Thursday, December 3, 2026",
           pollKicker: "The People's Poll",
@@ -578,20 +600,83 @@
         return '<div class="meta"><span>' + esc(UI[lang].date) + '</span><span class="src">' + esc(a.sources) + "</span></div>";
       }
 
+      function articleUrl(id){
+        return "https://impact24live.com/articles/" + id + ".html";
+      }
+
+      var ICON_WA = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.7-4.1-4.9-4.3-.1-.2-1.1-1.5-1.1-2.9s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5s.8 1.9.8 2c.1.1.1.3 0 .5-.3.6-.6.8-.4 1.1.7 1.2 1.6 2 2.8 2.7.3.2.5.1.7-.1l.9-1c.2-.3.4-.2.7-.1l2 .9c.3.2.5.3.6.4 0 .1 0 .7-.2 1.3Z"/></svg>';
+      var ICON_FB = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7h2.4l.4-3h-2.8V9.1c0-.9.3-1.5 1.6-1.5h1.4V4.9c-.3 0-1.2-.1-2.2-.1-2.3 0-3.9 1.4-3.9 4V11H7.5v3h2.3v7h3.7z"/></svg>';
+      var ICON_X = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.8 3h3l-6.6 7.6L22 21h-6.1l-4.8-6.3L5.6 21h-3l7.1-8.1L2 3h6.3l4.3 5.7L17.8 3zm-1.1 16.1h1.7L7.4 4.8H5.6l11.1 14.3z"/></svg>';
+      var ICON_TG = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-1-.5-1.6-1.4-1.3L2.7 9.7c-1 .4-1 1.4-.2 1.7l4.4 1.4 1.7 5.3c.2.6.9.8 1.4.3l2.4-2.3 4.5 3.3c.8.6 2 .3 2.2-.7l2.8-14.1zM8.5 12.3l9.7-6.1c.2-.1.4 0 .3.1l-8.3 7.5-.3 3.1-1.4-4.6z"/></svg>';
+      var ICON_LINK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>';
+
+      function shareRowHTML(a){
+        var url = articleUrl(a.id);
+        var title = a[lang].title;
+        var u = UI[lang];
+        var wa = "https://wa.me/?text=" + encodeURIComponent(title + " \u2014 " + url);
+        var fb = "https://www.facebook.com/sharer/sharer.php?u=" + encodeURIComponent(url);
+        var x = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(title) + "&url=" + encodeURIComponent(url);
+        var tg = "https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent(title);
+        return '<div class="share-row">' +
+          '<span class="share-label">' + esc(u.shareLabel) + '</span>' +
+          '<a class="share-btn" href="' + wa + '" target="_blank" rel="noopener" aria-label="' + esc(u.shareWhatsApp) + '" title="' + esc(u.shareWhatsApp) + '">' + ICON_WA + '</a>' +
+          '<a class="share-btn" href="' + fb + '" target="_blank" rel="noopener" aria-label="' + esc(u.shareFacebook) + '" title="' + esc(u.shareFacebook) + '">' + ICON_FB + '</a>' +
+          '<a class="share-btn" href="' + x + '" target="_blank" rel="noopener" aria-label="' + esc(u.shareX) + '" title="' + esc(u.shareX) + '">' + ICON_X + '</a>' +
+          '<a class="share-btn" href="' + tg + '" target="_blank" rel="noopener" aria-label="' + esc(u.shareTelegram) + '" title="' + esc(u.shareTelegram) + '">' + ICON_TG + '</a>' +
+          '<button type="button" class="share-btn" data-copy="' + esc(url) + '" aria-label="' + esc(u.copyLink) + '" title="' + esc(u.copyLink) + '">' + ICON_LINK + '</button>' +
+          '<span class="copy-msg hidden" aria-live="polite"></span>' +
+          '</div>';
+      }
+
+      function bindShare(scope){
+        if (!scope) return;
+        var btns = scope.querySelectorAll("[data-copy]");
+        for (var i = 0; i < btns.length; i++){
+          btns[i].addEventListener("click", function(e){
+            e.preventDefault();
+            var url = this.getAttribute("data-copy");
+            var row = this.parentNode;
+            var msg = row ? row.querySelector(".copy-msg") : null;
+            function showCopied(){
+              if (msg){
+                msg.textContent = UI[lang].copied;
+                msg.classList.remove("hidden");
+                setTimeout(function(){ msg.classList.add("hidden"); msg.textContent = ""; }, 2200);
+              }
+            }
+            if (navigator.clipboard && navigator.clipboard.writeText){
+              navigator.clipboard.writeText(url).then(showCopied, function(){ fallbackCopy(url); showCopied(); });
+            } else {
+              fallbackCopy(url); showCopied();
+            }
+          });
+        }
+      }
+      function fallbackCopy(text){
+        var ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch(e){}
+        document.body.removeChild(ta);
+      }
+
       function renderLead(){
         var a = ARTICLES[0], t = a[lang];
+        var url = articleUrl(a.id);
         el("lead").innerHTML =
           "<figure>" +
-            '<a href="#" data-open="' + a.id + '"><img src="' + a.img + '" alt="' + esc(a.imgAlt[lang]) + '" /></a>' +
+            '<a href="' + url + '"><img src="' + a.img + '" alt="' + esc(a.imgAlt[lang]) + '" /></a>' +
             "<figcaption>" + esc(a.imgCaption[lang]) + "</figcaption>" +
           "</figure>" +
           "<div>" +
             '<span class="kicker">' + esc(catName(a.cat, lang)) + "</span>" +
-            '<h2><a href="#" data-open="' + a.id + '">' + esc(t.title) + "</a></h2>" +
+            '<h2><a href="' + url + '">' + esc(t.title) + "</a></h2>" +
             '<p class="dek">' + esc(t.dek) + "</p>" +
             metaLine(a) +
+            shareRowHTML(a) +
           "</div>";
-        bindOpen(el("lead"));
+        bindShare(el("lead"));
       }
 
       function renderGrid(){
@@ -600,19 +685,21 @@
         var html = "";
         list.forEach(function(a){
           var t = a[lang];
+          var url = articleUrl(a.id);
           html += '<article class="card">' +
-            (a.img ? '<a href="#" data-open="' + a.id + '"><img src="' + a.img + '" alt="' + esc(a.imgAlt[lang]) + '" loading="lazy" /></a>' : "") +
+            (a.img ? '<a href="' + url + '"><img src="' + a.img + '" alt="' + esc(a.imgAlt[lang]) + '" loading="lazy" /></a>' : "") +
             '<div class="body">' +
               '<span class="chip' + (a.lead ? " red" : "") + '">' + esc(catName(a.cat, lang)) + "</span>" +
-              '<h3><a href="#" data-open="' + a.id + '">' + esc(t.title) + "</a></h3>" +
+              '<h3><a href="' + url + '">' + esc(t.title) + "</a></h3>" +
               "<p>" + esc(t.dek) + "</p>" +
               metaLine(a) +
+              shareRowHTML(a) +
             "</div></article>";
         });
         el("grid").innerHTML = html;
         el("grid-empty").classList.toggle("hidden", list.length > 0);
         el("grid-empty").textContent = UI[lang].empty;
-        bindOpen(el("grid"));
+        bindShare(el("grid"));
       }
 
       function bindOpen(scope){
@@ -634,15 +721,19 @@
         var html = '<span class="kicker">' + esc(catName(a.cat, lang)) + "</span>" +
           "<h1>" + esc(t.title) + "</h1>" +
           '<p class="dek">' + esc(t.dek) + "</p>" +
-          '<div class="meta" style="margin-bottom:20px"><span>' + esc(UI[lang].readIn) + '</span><span class="src">' + esc(a.sources) + "</span></div>";
+          '<div class="meta" style="margin-bottom:8px"><span>' + esc(UI[lang].readIn) + '</span><span class="src">' + esc(a.sources) + "</span></div>" +
+          shareRowHTML(a) +
+          '<div style="margin-bottom:20px"></div>';
         if (a.img){
           html += "<figure><img src=\"" + a.img + "\" alt=\"" + esc(a.imgAlt[lang]) + "\" /><figcaption>" + esc(a.imgCaption[lang]) + "</figcaption></figure>";
         }
         html += '<div class="body">';
         t.body.forEach(function(p){ html += "<p>" + esc(p) + "</p>"; });
         html += "</div>" +
+          shareRowHTML(a) +
           '<p class="src-line"><strong>' + esc(UI[lang].sourceLabel) + "</strong>" + esc(a.sources) + " · Impact 24</p>";
         el("article-full").innerHTML = html;
+        bindShare(el("article-full"));
         document.body.classList.add("reading");
         document.documentElement.style.scrollBehavior = "auto";
         window.scrollTo(0, 0);
